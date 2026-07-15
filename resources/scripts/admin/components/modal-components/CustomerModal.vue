@@ -116,6 +116,17 @@
                   />
                 </BaseInputGroup>
               </BaseInputGrid>
+
+              <div class="md:col-span-2">
+                <p class="text-sm text-gray-500">
+                  {{ $t('customers.equivalence_surcharge_text') }}
+                </p>
+
+                <BaseSwitch
+                  v-model="customerStore.currentCustomer.equivalence_surcharge"
+                  class="mt-1 flex"
+                />
+              </div>
             </BaseInputGrid>
           </BaseTab>
 

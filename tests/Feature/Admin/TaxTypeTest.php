@@ -98,3 +98,38 @@ test('create negative tax type', function () {
 
     $this->assertDatabaseHas('tax_types', $taxType);
 });
+
+test('resolve equivalence surcharge tax type for a mapped IVA rate', function () {
+    $companyId = User::find(1)->companies()->first()->id;
+
+    $response = postJson('api/v1/tax-types/resolve-equivalence-surcharge', [
+        'iva_percent' => 21,
+    ])->assertOk();
+
+    $response->assertJsonPath('tax_type.percent', 5.2);
+
+    $this->assertDatabaseHas('tax_types', [
+        'company_id' => $companyId,
+        'percent' => 5.2,
+    ]);
+});
+
+test('resolve equivalence surcharge reuses the tax type on a second call', function () {
+    postJson('api/v1/tax-types/resolve-equivalence-surcharge', ['iva_percent' => 21])
+        ->assertOk();
+
+    $countAfterFirst = TaxType::where('percent', 5.2)->count();
+
+    postJson('api/v1/tax-types/resolve-equivalence-surcharge', ['iva_percent' => 21])
+        ->assertOk();
+
+    expect(TaxType::where('percent', 5.2)->count())->toBe($countAfterFirst);
+});
+
+test('resolve equivalence surcharge returns null for an unmapped IVA rate', function () {
+    $response = postJson('api/v1/tax-types/resolve-equivalence-surcharge', [
+        'iva_percent' => 7,
+    ])->assertOk();
+
+    $response->assertJsonPath('tax_type', null);
+});

@@ -528,6 +528,8 @@ export const useEstimateStore = (useWindow = false) => {
           editActions = [this.fetchEstimate(route.params.id)]
         }
 
+        taxTypeStore.fetchEquivalenceSurchargeRates()
+
         Promise.all([
           itemStore.fetchItems({
             filter: {},

@@ -156,3 +156,55 @@ test('delete multiple customer', function () {
             'success' => true,
         ]);
 });
+
+test('create customer with equivalence surcharge flag', function () {
+    $customer = Customer::factory()->raw([
+        'equivalence_surcharge' => true,
+        'shipping' => [
+            'name' => 'newName',
+            'address_street_1' => 'address'
+        ],
+        'billing' => [
+            'name' => 'newName',
+            'address_street_1' => 'address'
+        ]
+    ]);
+
+    $response = postJson('api/v1/customers', $customer);
+
+    $response->assertOk();
+
+    $this->assertDatabaseHas('customers', [
+        'name' => $customer['name'],
+        'equivalence_surcharge' => true,
+    ]);
+
+    $response->assertJsonPath('data.equivalence_surcharge', true);
+});
+
+test('update customer equivalence surcharge flag', function () {
+    $customer = Customer::factory()->create([
+        'equivalence_surcharge' => false,
+    ]);
+
+    $customer1 = Customer::factory()->raw([
+        'equivalence_surcharge' => true,
+        'shipping' => [
+            'name' => 'newName',
+            'address_street_1' => 'address'
+        ],
+        'billing' => [
+            'name' => 'newName',
+            'address_street_1' => 'address'
+        ]
+    ]);
+
+    putJson('api/v1/customers/'.$customer->id, $customer1)
+        ->assertOk()
+        ->assertJsonPath('data.equivalence_surcharge', true);
+
+    $this->assertDatabaseHas('customers', [
+        'id' => $customer->id,
+        'equivalence_surcharge' => true,
+    ]);
+});

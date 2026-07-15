@@ -12,6 +12,7 @@ export const useTaxTypeStore = (useWindow = false) => {
 
     state: () => ({
       taxTypes: [],
+      equivalenceSurchargeRates: {},
       currentTaxType: {
         id: null,
         name: '',
@@ -24,6 +25,14 @@ export const useTaxTypeStore = (useWindow = false) => {
 
     getters: {
       isEdit: (state) => (state.currentTaxType.id ? true : false),
+
+      surchargePercentFor: (state) => (ivaPercent) => {
+        const match = Object.entries(state.equivalenceSurchargeRates).find(
+          ([iva]) => Math.abs(Number(iva) - Number(ivaPercent)) < 0.001
+        )
+
+        return match ? Number(match[1]) : null
+      },
     },
 
     actions: {
@@ -36,6 +45,45 @@ export const useTaxTypeStore = (useWindow = false) => {
           compound_tax: false,
           collective_tax: 0,
         }
+      },
+
+      resolveEquivalenceSurchargeTaxType(ivaPercent) {
+        return new Promise((resolve, reject) => {
+          axios
+            .post('/api/v1/tax-types/resolve-equivalence-surcharge', {
+              iva_percent: ivaPercent,
+            })
+            .then((response) => {
+              const taxType = response.data.tax_type
+
+              if (taxType && !this.taxTypes.find((t) => t.id === taxType.id)) {
+                this.taxTypes.push(taxType)
+              }
+
+              resolve(taxType)
+            })
+            .catch((err) => {
+              handleError(err)
+              reject(err)
+            })
+        })
+      },
+
+      fetchEquivalenceSurchargeRates() {
+        return new Promise((resolve, reject) => {
+          axios
+            .get(`/api/v1/config?key=equivalence_surcharge_rates`)
+            .then((response) => {
+              this.equivalenceSurchargeRates =
+                response.data.equivalence_surcharge_rates
+
+              resolve(response)
+            })
+            .catch((err) => {
+              handleError(err)
+              reject(err)
+            })
+        })
       },
 
       fetchTaxTypes(params) {

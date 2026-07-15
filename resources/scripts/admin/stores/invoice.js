@@ -477,6 +477,8 @@ export const useInvoiceStore = (useWindow = false) => {
           editActions = [this.fetchInvoice(route.params.id)]
         }
 
+        taxTypeStore.fetchEquivalenceSurchargeRates()
+
         Promise.all([
           itemStore.fetchItems({
             filter: {},

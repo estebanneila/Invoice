@@ -32,7 +32,7 @@ class CompaniesRequest extends FormRequest
                 'string'
             ],
             'currency' => [
-                'required'
+                'nullable'
             ],
             'address.name' => [
                 'nullable',

@@ -375,6 +375,12 @@
                 </table>
             </div>
 
+            @if ($verifactu_qr)
+                <div class="verifactu-qr-container" style="float: right;">
+                    <img src="{{ $verifactu_qr }}" alt="VERI*FACTU QR" style="height:90px;width:90px;">
+                </div>
+            @endif
+
             <div style="clear: both;"></div>
         </div>
 

@@ -62,6 +62,8 @@
 
 <script setup>
 import { computed, ref, inject, reactive, watch } from 'vue'
+import Guid from 'guid'
+import TaxStub from '@/scripts/admin/stub/tax'
 import { useTaxTypeStore } from '@/scripts/admin/stores/tax-type'
 import { useModalStore } from '@/scripts/stores/modal'
 import { useI18n } from 'vue-i18n'
@@ -187,6 +189,65 @@ function onSelectTax(val) {
   localTax.name = val.name
 
   updateRowTax()
+  suggestEquivalenceSurcharge(val)
+}
+
+// Auto-suggests the mapped "recargo de equivalencia" line when the invoice/
+// estimate customer is flagged for it and the selected tax is a mapped IVA
+// rate. The user can still edit/remove the suggested line freely; it's only
+// re-added the next time a line's tax type (or the customer) changes.
+async function suggestEquivalenceSurcharge(selectedTaxType) {
+  const customer = props.store[props.storeProp]?.customer
+
+  if (!customer?.equivalence_surcharge) {
+    return
+  }
+
+  const surchargePercent = taxTypeStore.surchargePercentFor(
+    selectedTaxType.percent
+  )
+
+  if (surchargePercent === null) {
+    return
+  }
+
+  const alreadyPresent = props.taxes.some(
+    (tax) =>
+      tax.tax_type_id !== selectedTaxType.id &&
+      Math.abs(tax.percent - surchargePercent) < 0.001
+  )
+
+  if (alreadyPresent) {
+    return
+  }
+
+  const surchargeTaxType = await taxTypeStore.resolveEquivalenceSurchargeTaxType(
+    selectedTaxType.percent
+  )
+
+  if (!surchargeTaxType) {
+    return
+  }
+
+  props.store.$patch((state) => {
+    const itemTaxes = state[props.storeProp].items[props.itemIndex].taxes
+    const blankIndex = itemTaxes.findIndex((tax) => tax.tax_type_id === 0)
+
+    const newTax = {
+      ...TaxStub,
+      id: Guid.raw(),
+      tax_type_id: surchargeTaxType.id,
+      name: surchargeTaxType.name,
+      percent: surchargeTaxType.percent,
+      compound_tax: surchargeTaxType.compound_tax,
+    }
+
+    if (blankIndex > -1) {
+      itemTaxes.splice(blankIndex, 0, newTax)
+    } else {
+      itemTaxes.push(newTax)
+    }
+  })
 }
 
 function updateRowTax() {

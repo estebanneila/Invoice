@@ -42,6 +42,7 @@ class Customer extends Authenticatable implements HasMedia
 
     protected $casts = [
         'enable_portal' => 'boolean',
+        'equivalence_surcharge' => 'boolean',
     ];
 
     public function getFormattedCreatedAtAttribute($value)

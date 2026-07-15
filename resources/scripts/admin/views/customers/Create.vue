@@ -162,6 +162,29 @@
 
         <BaseDivider class="mb-5 md:mb-8" />
 
+        <!-- Equivalence Surcharge -->
+
+        <div class="grid grid-cols-5 gap-4 mb-8">
+          <h6 class="col-span-5 text-lg font-semibold text-left lg:col-span-1">
+            {{ $t('customers.equivalence_surcharge') }}
+          </h6>
+
+          <BaseInputGrid class="col-span-5 lg:col-span-4">
+            <div class="md:col-span-2">
+              <p class="text-sm text-gray-500">
+                {{ $t('customers.equivalence_surcharge_text') }}
+              </p>
+
+              <BaseSwitch
+                v-model="customerStore.currentCustomer.equivalence_surcharge"
+                class="mt-1 flex"
+              />
+            </div>
+          </BaseInputGrid>
+        </div>
+
+        <BaseDivider class="mb-5 md:mb-8" />
+
         <!-- Portal Access-->
 
         <div class="grid grid-cols-5 gap-4 mb-8">

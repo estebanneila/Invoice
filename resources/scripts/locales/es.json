@@ -212,6 +212,8 @@
     "portal_access_text": "¿Le gustaría permitir que este cliente inicie sesión en el Portal del Cliente?",
     "portal_access_url": "Portal URL del cliente",
     "portal_access_url_help": "Por favor, copie y reenvíe la URL anterior a su cliente para proporcionar acceso.",
+    "equivalence_surcharge": "Recargo de Equivalencia",
+    "equivalence_surcharge_text": "¿Este cliente está sujeto al recargo de equivalencia? Se sugerirá automáticamente el recargo correspondiente en las líneas de factura/presupuesto.",
     "billing_address": "Dirección de Facturación",
     "shipping_address": "Dirección de Envío",
     "copy_billing_address": "Copia de facturación",

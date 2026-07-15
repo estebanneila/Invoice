@@ -4,6 +4,8 @@ use Crater\Http\Requests\InvoicesRequest;
 use Crater\Models\Invoice;
 use Crater\Models\InvoiceItem;
 use Crater\Models\Tax;
+use Crater\Models\VerifactuRecord;
+use Crater\Services\VerifactuService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 
@@ -193,4 +195,21 @@ test('create taxes', function () {
         'name' => $tax['name'],
         'amount' => $tax['amount'],
     ]);
+});
+
+test('invoice has no verifactu qr code before it has a verifactu record', function () {
+    $invoice = Invoice::factory()->create();
+
+    expect($invoice->getVerifactuQrDataUri())->toBeNull();
+});
+
+test('invoice has a verifactu qr code once it has a verifactu record', function () {
+    $invoice = Invoice::factory()->create();
+
+    (new VerifactuService())->generateRecordFor($invoice);
+
+    $qr = $invoice->fresh()->getVerifactuQrDataUri();
+
+    expect($qr)->not->toBeNull();
+    expect($qr)->toStartWith('data:image/svg+xml;base64,');
 });

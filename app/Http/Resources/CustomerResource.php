@@ -23,6 +23,7 @@ class CustomerResource extends JsonResource
             'company_name' => $this->company_name,
             'website' => $this->website,
             'enable_portal' => $this->enable_portal,
+            'equivalence_surcharge' => $this->equivalence_surcharge,
             'password_added' => $this->password ? true : false,
             'currency_id' => $this->currency_id,
             'company_id' => $this->company_id,

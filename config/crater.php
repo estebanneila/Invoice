@@ -503,5 +503,16 @@ return [
         'Invoice',
         'Payment',
         'Expense',
-    ]
+    ],
+
+    /*
+    * Spanish "recargo de equivalencia" mapping: VAT percent => surcharge percent.
+    * Percents not listed here have no equivalence surcharge.
+    */
+    'equivalence_surcharge_rates' => [
+        21 => 5.2,
+        10 => 1.4,
+        4 => 0.5,
+        0 => 0,
+    ],
 ];

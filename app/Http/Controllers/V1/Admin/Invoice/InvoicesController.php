@@ -7,8 +7,10 @@ use Crater\Http\Requests;
 use Crater\Http\Requests\DeleteInvoiceRequest;
 use Crater\Http\Resources\InvoiceResource;
 use Crater\Jobs\GenerateInvoicePdfJob;
+use Crater\Jobs\GenerateVerifactuRecordJob;
 use Crater\Models\Invoice;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Bus;
 
 class InvoicesController extends Controller
 {
@@ -52,7 +54,7 @@ class InvoicesController extends Controller
             $invoice->send($request->subject, $request->body);
         }
 
-        GenerateInvoicePdfJob::dispatch($invoice);
+        $this->dispatchPdfGeneration($invoice);
 
         return new InvoiceResource($invoice);
     }
@@ -87,9 +89,29 @@ class InvoicesController extends Controller
             return respondJson($invoice, $invoice);
         }
 
-        GenerateInvoicePdfJob::dispatch($invoice, true);
+        $this->dispatchPdfGeneration($invoice, true);
 
         return new InvoiceResource($invoice);
+    }
+
+    /**
+     * Dispatches PDF (re)generation for the invoice. Non-draft invoices
+     * first get their VERI*FACTU record chained ahead of the PDF job, so
+     * the cached PDF's QR code is never generated ahead of the hash it
+     * encodes.
+     */
+    private function dispatchPdfGeneration(Invoice $invoice, bool $deleteExistingFile = false)
+    {
+        if ($invoice->status === Invoice::STATUS_DRAFT) {
+            GenerateInvoicePdfJob::dispatch($invoice, $deleteExistingFile);
+
+            return;
+        }
+
+        Bus::chain([
+            new GenerateVerifactuRecordJob($invoice),
+            new GenerateInvoicePdfJob($invoice, $deleteExistingFile),
+        ])->dispatch();
     }
 
     /**

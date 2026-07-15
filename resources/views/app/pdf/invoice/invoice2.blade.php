@@ -401,6 +401,9 @@
                     <h1>@lang('pdf_invoice_label')</h1>
                     <h4>{{ $invoice->invoice_number }}</h4>
                     <h4>{{ $invoice->formattedInvoiceDate }}</h4>
+                    @if ($verifactu_qr)
+                        <img src="{{ $verifactu_qr }}" alt="VERI*FACTU QR" style="height:80px;width:80px;">
+                    @endif
                 </td>
             </tr>
         </table>

@@ -74,10 +74,12 @@ use Crater\Http\Controllers\V1\Admin\Settings\GetCompanySettingsController;
 use Crater\Http\Controllers\V1\Admin\Settings\GetSettingsController;
 use Crater\Http\Controllers\V1\Admin\Settings\GetUserSettingsController;
 use Crater\Http\Controllers\V1\Admin\Settings\MailConfigurationController;
+use Crater\Http\Controllers\V1\Admin\Settings\ResolveEquivalenceSurchargeTaxTypeController;
 use Crater\Http\Controllers\V1\Admin\Settings\TaxTypesController;
 use Crater\Http\Controllers\V1\Admin\Settings\UpdateCompanySettingsController;
 use Crater\Http\Controllers\V1\Admin\Settings\UpdateSettingsController;
 use Crater\Http\Controllers\V1\Admin\Settings\UpdateUserSettingsController;
+use Crater\Http\Controllers\V1\Admin\Verifactu\ExportVerifactuRecordsController;
 use Crater\Http\Controllers\V1\Admin\Update\CheckVersionController;
 use Crater\Http\Controllers\V1\Admin\Update\CopyFilesController;
 use Crater\Http\Controllers\V1\Admin\Update\DeleteFilesController;
@@ -418,6 +420,14 @@ Route::prefix('/v1')->group(function () {
             //----------------------------------
 
             Route::apiResource('tax-types', TaxTypesController::class);
+
+            Route::post('/tax-types/resolve-equivalence-surcharge', ResolveEquivalenceSurchargeTaxTypeController::class);
+
+
+            // Verifactu
+            //----------------------------------
+
+            Route::get('/verifactu-records/export', ExportVerifactuRecordsController::class);
 
 
             // Roles

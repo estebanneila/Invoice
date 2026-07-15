@@ -197,6 +197,7 @@ import Tax from './CreateTotalTaxes.vue'
 import TaxStub from '@/scripts/admin/stub/abilities'
 import SelectTaxPopup from './SelectTaxPopup.vue'
 import { useCompanyStore } from '@/scripts/admin/stores/company'
+import { useTaxTypeStore } from '@/scripts/admin/stores/tax-type'
 
 const taxModal = ref(null)
 
@@ -226,6 +227,7 @@ const props = defineProps({
 const utils = inject('$utils')
 
 const companyStore = useCompanyStore()
+const taxTypeStore = useTaxTypeStore()
 
 const totalDiscount = computed({
   get: () => {
@@ -330,6 +332,49 @@ function onSelectTax(selectedTax) {
   props.store.$patch((state) => {
     state[props.storeProp].taxes.push({ ...data })
   })
+
+  suggestEquivalenceSurcharge(selectedTax)
+}
+
+// Auto-suggests the mapped "recargo de equivalencia" line when the invoice/
+// estimate customer is flagged for it and the selected tax is a mapped IVA
+// rate. The user can still edit/remove the suggested line freely; it's only
+// re-added the next time a tax is added (or the customer changes).
+async function suggestEquivalenceSurcharge(selectedTaxType) {
+  const customer = props.store[props.storeProp]?.customer
+
+  if (!customer?.equivalence_surcharge) {
+    return
+  }
+
+  const surchargePercent = taxTypeStore.surchargePercentFor(
+    selectedTaxType.percent
+  )
+
+  if (surchargePercent === null) {
+    return
+  }
+
+  const existingTaxes = props.store[props.storeProp].taxes
+  const alreadyPresent = existingTaxes.some(
+    (tax) =>
+      tax.tax_type_id !== selectedTaxType.id &&
+      Math.abs(tax.percent - surchargePercent) < 0.001
+  )
+
+  if (alreadyPresent) {
+    return
+  }
+
+  const surchargeTaxType = await taxTypeStore.resolveEquivalenceSurchargeTaxType(
+    selectedTaxType.percent
+  )
+
+  if (!surchargeTaxType) {
+    return
+  }
+
+  onSelectTax(surchargeTaxType)
 }
 
 function updateTax(data) {

@@ -7,6 +7,7 @@ use Crater\Models\Invoice;
 use Crater\Models\InvoiceItem;
 use Crater\Models\Tax;
 use Crater\Models\User;
+use Crater\Models\VerifactuRecord;
 use Illuminate\Support\Facades\Artisan;
 use Laravel\Sanctum\Sanctum;
 
@@ -161,6 +162,22 @@ test('send invoice to customer', function () {
 
     $this->assertEquals($invoice2->status, Invoice::STATUS_SENT);
     Mail::assertSent(SendInvoiceMail::class);
+
+    $this->assertDatabaseHas('verifactu_records', [
+        'invoice_id' => $invoices->id,
+    ]);
+});
+
+test('draft invoices do not get a verifactu record', function () {
+    $invoice = Invoice::factory()
+        ->raw([
+            'taxes' => [Tax::factory()->raw()],
+            'items' => [InvoiceItem::factory()->raw()],
+        ]);
+
+    postJson('api/v1/invoices', $invoice)->assertOk();
+
+    expect(VerifactuRecord::count())->toBe(0);
 });
 
 test('invoice mark as paid', function () {
@@ -203,6 +220,10 @@ test('invoice mark as sent', function () {
         ]);
 
     $this->assertEquals(Invoice::find($invoice->id)->status, Invoice::STATUS_SENT);
+
+    $this->assertDatabaseHas('verifactu_records', [
+        'invoice_id' => $invoice->id,
+    ]);
 });
 
 test('search invoices', function () {

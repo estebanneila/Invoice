@@ -57,6 +57,9 @@ class CustomerRequest extends FormRequest
 
                 'boolean'
             ],
+            'equivalence_surcharge' => [
+                'boolean'
+            ],
             'currency_id' => [
                 'nullable',
             ],
@@ -141,6 +144,7 @@ class CustomerRequest extends FormRequest
                 'contact_name',
                 'website',
                 'enable_portal',
+                'equivalence_surcharge',
                 'estimate_prefix',
                 'payment_prefix',
                 'invoice_prefix',

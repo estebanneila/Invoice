@@ -7,6 +7,8 @@ use Barryvdh\DomPDF\Facade as PDF;
 use Carbon\Carbon;
 use Crater\Mail\SendInvoiceMail;
 use Crater\Services\SerialNumberFormatter;
+use Crater\Services\VerifactuService;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Crater\Traits\GeneratesPdfTrait;
 use Crater\Traits\HasCustomFieldsTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -80,6 +82,11 @@ class Invoice extends Model implements HasMedia
     public function taxes()
     {
         return $this->hasMany(Tax::class);
+    }
+
+    public function verifactuRecord()
+    {
+        return $this->hasOne(VerifactuRecord::class);
     }
 
     public function payments()
@@ -462,6 +469,13 @@ class Invoice extends Model implements HasMedia
 
     public function send($data)
     {
+        // Ensure the VERI*FACTU record exists before rendering the PDF that
+        // gets attached to the email below, so the emailed PDF's QR is
+        // never missing.
+        if (!$this->verifactuRecord()->exists()) {
+            app(VerifactuService::class)->generateRecordFor($this);
+        }
+
         $data = $this->sendInvoiceData($data);
 
         \Mail::to($data['to'])->send(new SendInvoiceMail($data));
@@ -578,6 +592,7 @@ class Invoice extends Model implements HasMedia
             'notes' => $this->getNotes(),
             'logo' => $logo ?? null,
             'taxes' => $taxes,
+            'verifactu_qr' => $this->getVerifactuQrDataUri(),
         ]);
 
         if (request()->has('preview')) {
@@ -585,6 +600,37 @@ class Invoice extends Model implements HasMedia
         }
 
         return PDF::loadView('app.pdf.invoice.'.$invoiceTemplate);
+    }
+
+    /**
+     * Returns a base64 SVG data URI for the VERI*FACTU QR code, or null if
+     * this invoice has no VERI*FACTU record yet (e.g. it's still a draft).
+     *
+     * Phase 1 only: the QR encodes local traceability data (issuer, invoice
+     * number/date/total and chained hash), not a real AEAT verification URL,
+     * since records aren't submitted to the AEAT in this phase.
+     */
+    public function getVerifactuQrDataUri(): ?string
+    {
+        $record = $this->verifactuRecord;
+
+        if (!$record) {
+            return null;
+        }
+
+        $company = $this->company;
+
+        $qrContent = implode('|', [
+            $company->name,
+            $this->invoice_number,
+            optional($this->invoice_date)->format('Y-m-d'),
+            $this->total,
+            $record->hash,
+        ]);
+
+        $svg = QrCode::format('svg')->size(120)->generate($qrContent);
+
+        return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }
 
     public function getEmailAttachmentSetting()

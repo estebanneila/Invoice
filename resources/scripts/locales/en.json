@@ -212,6 +212,8 @@
     "portal_access_text": "Would you like to allow this customer to login to the Customer Portal?",
     "portal_access_url": "Customer Portal Login URL",
     "portal_access_url_help": "Please copy & forward the above given URL to your customer for providing access.",
+    "equivalence_surcharge": "Equivalence Surcharge",
+    "equivalence_surcharge_text": "Is this customer subject to the Spanish equivalence surcharge (recargo de equivalencia)? A matching surcharge tax will be suggested automatically on invoice/estimate lines.",
     "billing_address": "Billing Address",
     "shipping_address": "Shipping Address",
     "copy_billing_address": "Copy from Billing",
